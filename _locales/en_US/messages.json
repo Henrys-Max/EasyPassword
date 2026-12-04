@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Easy Password",
+    "description": "Extension name"
+  },
+  "appDescription": {
+    "message": "Generate strong random passwords in one click — fully offline, nothing stored.",
+    "description": "Extension description"
+  }
+}

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!--
+  EasyPassword — 意见反馈页（Bento 柔和卡片）
+  ==========================================
+  V3.0：由"关于页"改造为"反馈页"，提供站内反馈表单
+        反馈提交逻辑暂未接入，仅完成表单校验与提示
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyPassword</title>
+    <link rel="stylesheet" href="settings.css">
+    <script type="module" src="../lib/shared/i18n.js"></script>
+    <script type="module" src="settings.js"></script>
+</head>
+<body>
+    <div class="settings-shell">
+        <header class="about-header">
+            <h1 class="about-title" data-i18n="feedbackTitle">意见反馈</h1>
+            <p class="about-desc" data-i18n="feedbackDesc">告诉我们你的想法，帮助 Easy Password 变得更好</p>
+        </header>
+
+        <form class="feedback-form" id="feedbackForm" novalidate>
+            <div class="field">
+                <label class="field-label" for="feedbackType" data-i18n="feedbackTypeLabel">反馈类型</label>
+                <select class="field-select" id="feedbackType">
+                    <option value="suggestion" data-i18n="feedbackTypeSuggestion">功能建议</option>
+                    <option value="bug" data-i18n="feedbackTypeBug">问题反馈</option>
+                    <option value="other" data-i18n="feedbackTypeOther">其他</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label class="field-label" for="feedbackContent" data-i18n="feedbackContentLabel">反馈内容</label>
+                <textarea class="field-textarea" id="feedbackContent" rows="6" maxlength="500"
+                          data-i18n-placeholder="feedbackContentPlaceholder"
+                          placeholder="请描述你遇到的问题或建议..."></textarea>
+                <div class="field-meta">
+                    <span class="field-hint" data-i18n="feedbackContentHint">反馈内容为必填项</span>
+                    <span class="field-count" id="feedbackCount">0/500</span>
+                </div>
+            </div>
+
+            <button class="submit-btn" id="feedbackSubmit" type="submit" data-i18n="feedbackSubmit">提交反馈</button>
+            <p class="form-message" id="feedbackMessage" role="status" aria-live="polite" hidden></p>
+        </form>
+
+        <div class="about-info">
+            <div class="info-row">
+                <span class="info-label" data-i18n="settingsProductName">产品名称</span>
+                <span class="info-value" id="aboutProductName"></span>
+            </div>
+            <div class="info-row">
+                <span class="info-label" data-i18n="settingsVersion">产品版本</span>
+                <span class="info-value" id="aboutVersion"></span>
+            </div>
+        </div>
+
+        <!-- 隐私说明：本扩展不联网、不存储生成的密码 -->
+        <p class="about-note" data-i18n="aboutPrivacyNote">
+            本扩展在本机生成密码，不联网、不上传，也不会保存任何生成的密码。
+        </p>
+    </div>
+</body>
+</html>

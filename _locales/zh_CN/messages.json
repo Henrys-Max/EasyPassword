@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Easy Password",
+    "description": "扩展程序名称"
+  },
+  "appDescription": {
+    "message": "告别简单密码，一键生成高强度随机密码；全程离线，不保存任何密码。",
+    "description": "扩展程序描述"
+  }
+}

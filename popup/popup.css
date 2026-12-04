@@ -1,0 +1,576 @@
+/* ============================================================
+   EasyPassword Popup 样式表 — Bento 柔和卡片
+   纯原生 CSS，无第三方 UI 库依赖
+   ============================================================
+   设计原则
+   1. 材质：中性灰底 + 纯白卡片，用「一张软阴影」代替描边分层
+   2. 形状：卡片 18px、控件全圆角（胶囊按钮 / 圆形开关）
+   3. 颜色：单一强调蓝只用于主操作与强度指示，其余靠灰阶区分
+   ============================================================ */
+
+/* ---- 设计令牌 ---- */
+:root {
+    /* 背景与卡片 */
+    --bg: #F4F5F7;
+    --surface: #FFFFFF;
+    --ghost: #F1F3F6;
+
+    /* 文本 */
+    --ink: #17181A;
+    --ink-2: #6F747C;
+
+    /* 线条与轨道 */
+    --line: rgba(0, 0, 0, 0.05);
+    --track: #E6E9EE;
+    --toggle-off: #DDE1E8;
+
+    /* 强调与状态 */
+    --accent: #2563EB;
+    --accent-soft: rgba(37, 99, 235, 0.10);
+    --strength-1: #F04438;
+    --strength-2: #F79009;
+    --strength-3: #12B76A;
+    --strength-4: #12B76A;
+    /* 徽标文字用深一档的同色系，保证小字对比度 ≥ 4.5:1 */
+    --strength-1-ink: #B42318;
+    --strength-2-ink: #B54708;
+    --strength-3-ink: #087443;
+    --strength-4-ink: #087443;
+
+    /* 阴影与动效 */
+    --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+    --shadow-pop: 0 8px 28px rgba(16, 24, 40, 0.16);
+    --ease: cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0D0E10;
+        --surface: #17181C;
+        --ghost: #232529;
+
+        --ink: #F2F3F5;
+        --ink-2: #9AA0A8;
+
+        --line: rgba(255, 255, 255, 0.06);
+        --track: #2A2C31;
+        --toggle-off: rgba(255, 255, 255, 0.22);
+
+        --accent: #4C8DFF;
+        --accent-soft: rgba(76, 141, 255, 0.16);
+        --strength-1: #F97066;
+        --strength-2: #FDB022;
+        --strength-3: #32D583;
+        --strength-4: #32D583;
+        --strength-1-ink: #FDA29B;
+        --strength-2-ink: #FEC84B;
+        --strength-3-ink: #75E0A7;
+        --strength-4-ink: #75E0A7;
+
+        --shadow-card: none;
+        --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+}
+
+/* ---- 全局重置 ---- */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    background-color: var(--bg);
+}
+
+body {
+    width: 340px;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink);
+    background-color: var(--bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ---- 主容器 ---- */
+.app {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+}
+
+/* ---- 卡片 ---- */
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding: 13px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow-card);
+}
+
+/* ---- 顶栏 ---- */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 2px 0;
+}
+
+.header-left {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.header-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+}
+
+.header-version {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    color: var(--ink-2);
+}
+
+/* 图标按钮：无边框圆形，靠浅灰底提示可点 */
+.icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    color: var(--ink-2);
+    background: transparent;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: color 0.15s var(--ease), background-color 0.15s var(--ease), transform 0.12s var(--ease);
+}
+
+.icon-btn:hover {
+    color: var(--ink);
+    background-color: var(--ghost);
+}
+
+.icon-btn:active {
+    transform: scale(0.94);
+}
+
+/* ---- 密码输出：卡片中的结果区 ---- */
+.password-output {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    background-color: var(--ghost);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    outline: none;
+    text-align: left;
+    text-overflow: ellipsis;
+    user-select: all;
+}
+
+.password-output::selection {
+    color: #FFFFFF;
+    background-color: var(--accent);
+}
+
+.password-output:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+}
+
+/* ---- 强度：胶囊分段 + 徽标读数 ---- */
+.strength-meter {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: -6px;
+}
+
+.strength-segments {
+    display: flex;
+    gap: 4px;
+}
+
+.strength-segment {
+    flex: 1;
+    height: 8px;
+    border-radius: 99px;
+    background-color: var(--track);
+    transition: background-color 0.22s var(--ease);
+}
+
+.strength-segments[data-state="weak"] .strength-segment.active { background-color: var(--strength-1); }
+.strength-segments[data-state="fair"] .strength-segment.active { background-color: var(--strength-2); }
+.strength-segments[data-state="good"] .strength-segment.active { background-color: var(--strength-3); }
+.strength-segments[data-state="excellent"] .strength-segment.active { background-color: var(--strength-4); }
+
+.strength-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 等级做成柔和徽标 */
+.strength-label .level {
+    padding: 1.5px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background-color: var(--ghost);
+    border-radius: 99px;
+    line-height: 1.5;
+}
+
+.strength-label .entropy {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.01em;
+}
+
+/* 徽标颜色随强度状态变化（由 data-state 驱动，无需 JS） */
+.strength-segments[data-state="weak"] + .strength-label .level {
+    color: var(--strength-1-ink);
+    background-color: color-mix(in srgb, var(--strength-1) 12%, transparent);
+}
+
+.strength-segments[data-state="fair"] + .strength-label .level {
+    color: var(--strength-2-ink);
+    background-color: color-mix(in srgb, var(--strength-2) 14%, transparent);
+}
+
+.strength-segments[data-state="good"] + .strength-label .level {
+    color: var(--strength-3-ink);
+    background-color: color-mix(in srgb, var(--strength-3) 12%, transparent);
+}
+
+.strength-segments[data-state="excellent"] + .strength-label .level {
+    color: var(--strength-4-ink);
+    background-color: color-mix(in srgb, var(--strength-4) 12%, transparent);
+}
+
+/* ---- 操作区 ---- */
+.button-group {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 1px;
+}
+
+.icon-button {
+    display: flex;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    color: var(--ink-2);
+    background-color: var(--ghost);
+    border: none;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: color 0.15s var(--ease), background-color 0.15s var(--ease), transform 0.12s var(--ease);
+}
+
+.icon-button:hover {
+    color: var(--ink);
+    background-color: color-mix(in srgb, var(--ghost) 70%, var(--ink-2) 8%);
+}
+
+.icon-button:active {
+    transform: scale(0.94);
+}
+
+.refresh-icon {
+    transition: transform 0.3s var(--ease);
+}
+
+.refresh-icon.rotate {
+    animation: spin 0.6s var(--ease);
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.btn-primary {
+    flex: 1;
+    height: 42px;
+    padding: 0 18px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #FFFFFF;
+    background-color: var(--accent);
+    border: none;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: background-color 0.15s var(--ease), transform 0.12s var(--ease), opacity 0.15s var(--ease);
+}
+
+.btn-primary:hover {
+    background-color: color-mix(in srgb, var(--accent) 88%, #000000 12%);
+}
+
+.btn-primary:active {
+    transform: scale(0.985);
+}
+
+.btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    /* 深色下强调色偏亮，白色文字对比不足，改用深色文字（5.9:1） */
+    .btn-primary {
+        color: #08111F;
+    }
+}
+
+/* ---- 焦点可见 ---- */
+:where(button, input, select):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---- 选项行：紧凑间距 ---- */
+.option-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 34px;
+}
+
+.option-row label {
+    font-size: 12.5px;
+    color: var(--ink-2);
+}
+
+/* ---- 滑块 ---- */
+.slider-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 172px;
+}
+
+.custom-range {
+    flex: 1;
+    height: 6px;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.custom-range::-webkit-slider-runnable-track {
+    height: 6px;
+    background-color: var(--track);
+    border-radius: 99px;
+}
+
+.custom-range::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -7px;
+    background-color: #FFFFFF;
+    border: none;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(16, 24, 40, 0.35), 0 1px 2px rgba(16, 24, 40, 0.22);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: box-shadow 0.15s var(--ease), transform 0.15s var(--ease);
+}
+
+.custom-range:focus-visible::-webkit-slider-thumb,
+.custom-range:active::-webkit-slider-thumb {
+    box-shadow: 0 2px 6px rgba(16, 24, 40, 0.45), 0 1px 2px rgba(16, 24, 40, 0.30), 0 0 0 6px var(--accent-soft);
+}
+
+.custom-range::-moz-range-track {
+    height: 6px;
+    background-color: var(--track);
+    border-radius: 99px;
+}
+
+.custom-range::-moz-range-progress {
+    height: 6px;
+    background-color: var(--accent);
+    border-radius: 99px;
+}
+
+.custom-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background-color: #FFFFFF;
+    border: none;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(16, 24, 40, 0.35), 0 1px 2px rgba(16, 24, 40, 0.22);
+    cursor: pointer;
+}
+
+.custom-range:focus-visible {
+    outline: none;
+}
+
+/* 数值：纯文本，不加凹槽 */
+.range-value {
+    min-width: 26px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- 开关：全圆胶囊 ---- */
+.toggle-switch {
+    display: inline-flex;
+}
+
+.toggle-switch input[type="checkbox"] {
+    position: relative;
+    flex-shrink: 0;
+    width: 46px;
+    height: 28px;
+    margin: 0;
+    background-color: var(--toggle-off);
+    border: none;
+    border-radius: 99px;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: background-color 0.2s var(--ease);
+}
+
+.toggle-switch input[type="checkbox"]::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 24px;
+    height: 24px;
+    background-color: #FFFFFF;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.22);
+    transition: transform 0.2s var(--ease);
+}
+
+.toggle-switch input[type="checkbox"]:checked {
+    background-color: var(--accent);
+}
+
+.toggle-switch input[type="checkbox"]:checked::before {
+    transform: translateX(18px);
+}
+
+/* ---- 顶部浮动提示（Toast） ---- */
+.toast {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 15px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink);
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-pop);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: #FFFFFF;
+    border-radius: 50%;
+}
+
+.toast.success .toast-icon { background-color: var(--strength-3); }
+.toast.error .toast-icon { background-color: var(--strength-1); }
+.toast.info .toast-icon { background-color: var(--accent); }
+
+/* ---- 入场：轻微上浮淡入 ---- */
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.header,
+.card {
+    animation: rise 0.24s var(--ease) both;
+}
+
+.result-card {
+    animation-delay: 0.03s;
+}
+
+.options-card {
+    animation-delay: 0.06s;
+}
+
+/* ---- 减少动态效果 ---- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-delay: 0s !important;
+        transition-duration: 0.001ms !important;
+    }
+}
