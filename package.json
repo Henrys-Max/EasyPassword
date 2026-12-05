@@ -1,14 +1,14 @@
 {
   "name": "easy_password",
   "version": "2.0.0",
-  "description": "EasyPassword 是一款专注于密码安全的浏览器扩展。它使用 Web Crypto API 在本机生成高强度随机密码，集成基于 NIST 标准的密码强度评估，并通过 Web Worker 在后台线程完成生成与校验。扩展不联网、不上传、不保存任何生成的密码。",
+  "description": "EasyPassword 是一款专注于密码安全的浏览器扩展。它使用 Web Crypto API 在本机生成高强度随机密码，并通过 Web Worker 在后台线程完成生成与安全规则校验。扩展不联网、不上传、不保存任何生成的密码。",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Henrys-Max/Project3.git"
+    "url": "git+https://github.com/Henrys-Max/EasyPassword.git"
   },
   "bugs": {
-    "url": "https://github.com/Henrys-Max/Project3/issues"
+    "url": "https://github.com/Henrys-Max/EasyPassword/issues"
   },
-  "homepage": "https://github.com/Henrys-Max/Project3#readme",
+  "homepage": "https://github.com/Henrys-Max/EasyPassword#readme",
   "license": "MIT"
 }

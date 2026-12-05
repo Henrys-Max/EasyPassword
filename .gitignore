@@ -2,6 +2,10 @@
 .vscode/
 .idea/
 
+# 工具生成的临时预览/分享产物
+.trae-html-share-packages/
+.screenshots/
+
 # 依赖目录
 node_modules/
 

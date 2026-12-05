@@ -1,10 +1,7 @@
 /**
- * EasyPassword 意见反馈页脚本 V3.0
- *
- * 功能：
- *   1. 展示产品名称与版本（从 manifest.json 动态读取）
- *   2. 提供反馈表单：类型选择 + 反馈内容，含必填校验与字数统计
- *   3. 提交事件暂未接入后端/上报通道，校验通过后仅提示成功
+ * 意见反馈页脚本
+ * 展示产品名称与版本，提供反馈类型/内容表单的必填校验与字数统计；
+ * 提交事件暂未接入上报通道，校验通过后仅提示成功
  */
 
 // ==============================
@@ -23,8 +20,8 @@ const t = (key, ...args) => {
 function displayProductInfo() {
     const manifest = chrome.runtime.getManifest();
 
-    const nameEl = document.getElementById('aboutProductName');
-    const versionEl = document.getElementById('aboutVersion');
+    const nameEl = document.getElementById('feedbackProductName');
+    const versionEl = document.getElementById('feedbackVersion');
 
     if (nameEl) {
         nameEl.textContent = manifest.name || 'Easy Password';

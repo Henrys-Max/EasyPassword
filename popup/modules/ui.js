@@ -1,15 +1,33 @@
 /**
- * UI交互模块 V2.0
- * 负责处理界面交互和事件监听
- *
- * V2.0 变更：移除密码模式切换与易记模式相关控件的事件绑定
+ * 界面交互模块
+ * 绑定复制、重新生成、长度滑块与字符类型开关的事件
  */
 
 import { getDOMElements } from './init.js';
 import { saveConfig } from './config.js';
 import { generatePassword, showSecurityWarning } from './password-manager.js';
 
-// 初始化事件监听器，返回 Promise（等待种子列表加载完成）
+// 滑块连续拖动时合并保存与生成，避免高频写 storage.sync 和堆积 Worker 任务
+let saveTimer = null;
+let generateTimer = null;
+
+const scheduleSaveConfig = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+        saveTimer = null;
+        saveConfig();
+    }, 300);
+};
+
+const scheduleGeneratePassword = () => {
+    clearTimeout(generateTimer);
+    generateTimer = setTimeout(() => {
+        generateTimer = null;
+        generatePassword();
+    }, 120);
+};
+
+// 初始化事件监听器
 export const initializeEventListeners = async () => {
     try {
         const {
@@ -76,6 +94,10 @@ const handleRefreshPassword = () => {
     const { refreshButton } = getDOMElements();
     const icon = refreshButton?.querySelector('.refresh-icon');
 
+    // 取消尚未触发的防抖任务，立即响应刷新
+    clearTimeout(generateTimer);
+    generateTimer = null;
+
     if (icon) {
         // 重启动画：移除类并强制回流后再添加
         icon.classList.remove('rotate');
@@ -90,18 +112,14 @@ const handleRefreshPassword = () => {
 // 处理密码长度变化
 const handlePasswordLengthChange = (event) => {
     const { lengthValue } = getDOMElements();
-    // 更新长度值显示
+    // 数值标签即时反馈，保存与生成合并到拖动停顿后执行
     lengthValue.textContent = event.target.value;
-    // 更新配置
-    saveConfig();
-    // 生成新密码
-    generatePassword();
+    scheduleSaveConfig();
+    scheduleGeneratePassword();
 };
 
 // 处理密码选项更改
 const handleOptionChange = () => {
-    // 保存新配置
-    saveConfig();
-    // 生成新密码
-    generatePassword();
+    scheduleSaveConfig();
+    scheduleGeneratePassword();
 };

@@ -1,11 +1,6 @@
 /**
- * 密码生成器弹出窗口脚本 V2.0
- * 实现密码生成器的用户界面交互和状态管理
- * 
- * 更新说明：
- * 1. 重构为使用新的密码服务架构
- * 2. 优化初始化流程和错误处理
- * 3. 提升界面响应性能
+ * 弹出窗口入口
+ * 负责初始化各功能模块、显示版本号、打开反馈页，并提供全局错误兜底
  */
 
 // 导入必要的模块
@@ -30,32 +25,7 @@ function displayAppVersion() {
 }
 
 /**
- * 清理 V1.x 遗留的存储数据（记忆种子）
- * V2.0 已移除易记模式，seeds 不再使用，避免在用户同步存储中残留。
- * 先读取再按需删除，避免每次打开弹窗都产生一次无意义的写操作。
- */
-function cleanupLegacyStorage() {
-    try {
-        chrome.storage.sync.get('seeds', (data) => {
-            if (chrome.runtime.lastError) {
-                console.warn('Legacy storage check failed:', chrome.runtime.lastError.message);
-                return;
-            }
-            if (data && data.seeds !== undefined) {
-                chrome.storage.sync.remove(['seeds'], () => {
-                    if (chrome.runtime.lastError) {
-                        console.warn('Failed to remove legacy seeds:', chrome.runtime.lastError.message);
-                    }
-                });
-            }
-        });
-    } catch (error) {
-        console.warn('Legacy storage cleanup skipped:', error);
-    }
-}
-
-/**
- * 绑定设置按钮点击事件，打开设置页面
+ * 绑定反馈按钮点击事件，在新标签页打开反馈页
  */
 function bindSettingsButton() {
     const settingsButton = document.getElementById('settingsButton');
@@ -96,9 +66,6 @@ async function initializeApp() {
 
         // 加载保存的配置（等待应用完成，避免与初始密码生成产生竞态）
         await loadSavedConfig();
-
-        // 清理 V1.x 遗留的记忆种子数据
-        cleanupLegacyStorage();
 
         // 注册popup关闭前的兜底保存
         window.addEventListener('beforeunload', saveConfig);

@@ -1,11 +1,6 @@
 /**
- * 初始化模块 V2.0
- * 负责DOM元素的初始化和事件监听器的设置
- * 
- * 更新说明：
- * 1. 重构为使用新的密码服务架构
- * 2. 优化脚本加载流程
- * 3. 改进错误处理机制
+ * DOM 引用模块
+ * 统一获取并校验弹出窗口所需的元素，供其他模块共享
  */
 
 // DOM元素声明
@@ -35,6 +30,12 @@ const initializeDOMElements = () => {
         lengthValue = document.getElementById('lengthValue');
         includeNumbers = document.getElementById('includeNumbers');
         includeSymbols = document.getElementById('includeSymbols');
+
+        // 长度范围以 PASSWORD_POLICY 为准，避免 HTML 属性与生成逻辑各自维护
+        if (passwordLength) {
+            passwordLength.min = String(PASSWORD_POLICY.minLength);
+            passwordLength.max = String(PASSWORD_POLICY.maxLength);
+        }
 
         // 初始化密码强度相关元素
         strengthBar = document.querySelector('.strength-segments');

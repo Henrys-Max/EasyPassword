@@ -1,9 +1,7 @@
 <!DOCTYPE html>
 <!--
   EasyPassword — 意见反馈页（Bento 柔和卡片）
-  ==========================================
-  V3.0：由"关于页"改造为"反馈页"，提供站内反馈表单
-        反馈提交逻辑暂未接入，仅完成表单校验与提示
+  提供反馈类型与内容表单，提交逻辑暂未接入，仅完成校验与提示
 -->
 <html lang="zh-CN">
 <head>
@@ -16,9 +14,9 @@
 </head>
 <body>
     <div class="settings-shell">
-        <header class="about-header">
-            <h1 class="about-title" data-i18n="feedbackTitle">意见反馈</h1>
-            <p class="about-desc" data-i18n="feedbackDesc">告诉我们你的想法，帮助 Easy Password 变得更好</p>
+        <header class="feedback-header">
+            <h1 class="feedback-title" data-i18n="feedbackTitle">意见反馈</h1>
+            <p class="feedback-desc" data-i18n="feedbackDesc">告诉我们你的想法，帮助 Easy Password 变得更好</p>
         </header>
 
         <form class="feedback-form" id="feedbackForm" novalidate>
@@ -46,19 +44,19 @@
             <p class="form-message" id="feedbackMessage" role="status" aria-live="polite" hidden></p>
         </form>
 
-        <div class="about-info">
+        <div class="feedback-info">
             <div class="info-row">
                 <span class="info-label" data-i18n="settingsProductName">产品名称</span>
-                <span class="info-value" id="aboutProductName"></span>
+                <span class="info-value" id="feedbackProductName"></span>
             </div>
             <div class="info-row">
                 <span class="info-label" data-i18n="settingsVersion">产品版本</span>
-                <span class="info-value" id="aboutVersion"></span>
+                <span class="info-value" id="feedbackVersion"></span>
             </div>
         </div>
 
         <!-- 隐私说明：本扩展不联网、不存储生成的密码 -->
-        <p class="about-note" data-i18n="aboutPrivacyNote">
+        <p class="feedback-note" data-i18n="feedbackPrivacyNote">
             本扩展在本机生成密码，不联网、不上传，也不会保存任何生成的密码。
         </p>
     </div>

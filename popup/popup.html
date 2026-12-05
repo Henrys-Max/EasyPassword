@@ -12,6 +12,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EasyPassword</title>
     <link rel="stylesheet" href="popup.css">
+    <!-- 生成策略常量，供 config / password-manager 等模块通过全局 PASSWORD_POLICY 使用 -->
+    <script src="../lib/core/password/charset.js"></script>
     <script type="module" src="../lib/shared/i18n.js"></script>
     <script type="module" src="popup.js"></script>
 </head>
@@ -69,7 +71,8 @@
             <div class="option-row">
                 <label for="passwordLength" data-i18n="passwordLength">长度</label>
                 <div class="slider-wrapper">
-                    <input type="range" class="custom-range" id="passwordLength" min="8" max="26" value="15">
+                    <input type="range" class="custom-range" id="passwordLength"
+                           min="8" max="26" value="15">
                     <span id="lengthValue" class="range-value">15</span>
                 </div>
             </div>

@@ -1,18 +1,15 @@
 /**
- * 配置管理模块 V2.0
- * 负责处理用户配置的保存、加载和同步
- *
- * V2.0 变更：移除易记模式相关配置（变形强度、分隔符、站点标记、选中种子），
- * 仅保留随机密码的长度与字符类型配置。
+ * 生成偏好配置模块
+ * 负责密码长度、数字开关、符号开关的读取、应用与保存（chrome.storage.sync）
  */
 
 import { getDOMElements } from './init.js';
 
-// 默认配置
+// 默认配置（与 HTML 初始值、Worker 共用 PASSWORD_POLICY）
 const DEFAULT_CONFIG = {
-    passwordLength: 15,
-    includeNumbers: true,
-    includeSymbols: false
+    passwordLength: PASSWORD_POLICY.defaultLength,
+    includeNumbers: PASSWORD_POLICY.defaultIncludeNumbers,
+    includeSymbols: PASSWORD_POLICY.defaultIncludeSymbols
 };
 
 // 保存当前配置到本地存储
@@ -24,10 +21,10 @@ export const saveConfig = () => {
             includeSymbols
         } = getDOMElements();
 
-        const length = parseInt(passwordLength?.value, 10);
+        const length = normalizePasswordLength(passwordLength?.value);
         const config = {
             // 统一存数字，避免 storage 里出现字符串与数字混用
-            passwordLength: Number.isNaN(length) ? DEFAULT_CONFIG.passwordLength : length,
+            passwordLength: length,
             includeNumbers: includeNumbers?.checked ?? DEFAULT_CONFIG.includeNumbers,
             includeSymbols: includeSymbols?.checked ?? DEFAULT_CONFIG.includeSymbols
         };
@@ -78,22 +75,37 @@ const applyConfig = (config) => {
             includeSymbols
         } = getDOMElements();
 
-        // 更新密码长度
+        const safeLength = normalizePasswordLength(config.passwordLength);
+        // 仅接受布尔值，避免 storage 中的字符串 "false" 被 checkbox 当作 truthy
+        const safeNumbers = typeof config.includeNumbers === 'boolean'
+            ? config.includeNumbers
+            : DEFAULT_CONFIG.includeNumbers;
+        const safeSymbols = typeof config.includeSymbols === 'boolean'
+            ? config.includeSymbols
+            : DEFAULT_CONFIG.includeSymbols;
+
+        // 更新密码长度：归一化后同时写入 slider 与数值标签，避免显示不一致
         if (passwordLength && lengthValue) {
-            const length = parseInt(config.passwordLength, 10);
-            const safeLength = Number.isNaN(length) ? DEFAULT_CONFIG.passwordLength : length;
             passwordLength.value = safeLength;
             lengthValue.textContent = safeLength;
         }
 
-        // 更新数字选项
+        // 更新数字/符号选项
         if (includeNumbers) {
-            includeNumbers.checked = config.includeNumbers ?? DEFAULT_CONFIG.includeNumbers;
+            includeNumbers.checked = safeNumbers;
+        }
+        if (includeSymbols) {
+            includeSymbols.checked = safeSymbols;
         }
 
-        // 更新符号选项
-        if (includeSymbols) {
-            includeSymbols.checked = config.includeSymbols ?? DEFAULT_CONFIG.includeSymbols;
+        // 存储值与归一化结果不一致（越界、类型异常或缺失字段）时静默回写；
+        // 必须在所有控件回填完成后执行，避免把旧的复选框状态写入
+        const needsWriteBack =
+            config.passwordLength !== safeLength ||
+            config.includeNumbers !== safeNumbers ||
+            config.includeSymbols !== safeSymbols;
+        if (needsWriteBack) {
+            saveConfig();
         }
     } catch (error) {
         console.error('Failed to apply config:', error);

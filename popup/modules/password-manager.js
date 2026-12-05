@@ -1,8 +1,6 @@
 /**
- * 密码管理模块 V2.0
- * 负责处理popup界面的密码生成和强度评估
- *
- * V2.0 变更：移除记忆种子选择与易记密码生成逻辑，仅保留随机密码生成
+ * 密码生成与反馈模块
+ * 订阅密码服务事件，调度随机密码生成，渲染强度状态与 Toast 提示
  */
 
 import { getDOMElements } from './init.js';
@@ -70,16 +68,13 @@ export const generatePassword = () => {
     passwordOutput.value = window.t('generatingPassword', window.t('generatingRandom'));
 
     try {
-        // 获取参数，使用默认值防止错误
-        const length = parseInt(passwordLength?.value || '12');
-        const useNumbers = includeNumbers?.checked !== false; // 默认为true
-        const useSymbols = includeSymbols?.checked || false;
-
-        // 验证参数有效性，使用安全的默认值
-        const safeLength = (isNaN(length) || length < 8 || length > 26) ? 12 : length;
+        // 长度统一归一化；开关严格按布尔值处理，缺失时使用策略默认值
+        const length = normalizePasswordLength(passwordLength?.value);
+        const useNumbers = includeNumbers?.checked ?? PASSWORD_POLICY.defaultIncludeNumbers;
+        const useSymbols = includeSymbols?.checked ?? PASSWORD_POLICY.defaultIncludeSymbols;
 
         // 使用密码服务生成随机密码
-        passwordService.generateRandomPassword(safeLength, useNumbers, useSymbols);
+        passwordService.generateRandomPassword(length, useNumbers, useSymbols);
     } catch (error) {
         console.error('Password generation error:', error);
         passwordOutput.value = window.t('generationRetry');

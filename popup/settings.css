@@ -1,5 +1,5 @@
 /* ============================================================
-   EasyPassword 关于页样式表 — Bento 柔和卡片
+   EasyPassword 意见反馈页样式表 — Bento 柔和卡片
    与 popup.css 共用同一套设计令牌
    ============================================================ */
 
@@ -77,27 +77,27 @@ body {
 }
 
 /* ---- 标题区 ---- */
-.about-header {
+.feedback-header {
     display: flex;
     flex-direction: column;
     gap: 5px;
 }
 
-.about-title {
+.feedback-title {
     margin: 0;
     font-size: 18px;
     font-weight: 600;
     letter-spacing: -0.01em;
 }
 
-.about-desc {
+.feedback-desc {
     margin: 0;
     font-size: 12px;
     color: var(--ink-2);
 }
 
 /* ---- 信息列表：浅灰分组块 ---- */
-.about-info {
+.feedback-info {
     display: flex;
     flex-direction: column;
     padding: 2px 12px;
@@ -271,7 +271,7 @@ body {
 }
 
 /* ---- 隐私说明 ---- */
-.about-note {
+.feedback-note {
     margin: 0;
     font-size: 11px;
     line-height: 1.7;
